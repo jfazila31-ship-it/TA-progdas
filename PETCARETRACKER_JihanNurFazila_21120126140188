@@ -37,13 +37,50 @@ GEJALA_DARURAT = [
 
 
 # ==========================================
+# CLASS KUCING 
+# ==========================================
+
+class Kucing:
+    """Menyimpan data kucing dan menyediakan method untuk mengambilnya."""
+
+    def __init__(self, nama, berat, usia, vaksin, penyakit, sakit,
+                 gejala, dana, tanggal, belum_pernah):
+        # Atribut objek diinisialisasi melalui constructor __init__()
+        self.nama = nama
+        self.berat = berat
+        self.usia = usia
+        self.vaksin = vaksin
+        self.penyakit = penyakit
+        self.sakit = sakit
+        self.gejala = gejala
+        self.dana = dana
+        self.tanggal = tanggal
+        self.belum_pernah = belum_pernah
+
+    def ambil_data(self):
+        """Mengembalikan seluruh data kucing dalam bentuk dictionary."""
+        return {
+            "nama": self.nama,
+            "berat": self.berat,
+            "usia": self.usia,
+            "vaksin": self.vaksin,
+            "penyakit": self.penyakit,
+            "sakit": self.sakit,
+            "gejala": self.gejala,
+            "dana": self.dana,
+            "tanggal": self.tanggal,
+            "belum_pernah": self.belum_pernah
+        }
+
+
+# ==========================================
 # PENGATURAN JENDELA
 # ==========================================
 
 root = tk.Tk()
 root.title("Petcare Tracker")
-root.geometry("850x750")
-root.minsize(650, 600)
+root.geometry("1100x800")
+root.minsize(900, 700)
 
 BG = "#F5EFE6"
 BROWN = "#80634D"
@@ -99,35 +136,15 @@ def halaman_input():
 
     hapus_halaman()
 
-    # Area utama yang dapat digulir
-    canvas = tk.Canvas(root, bg=BG, highlightthickness=0)
-    scrollbar = ttk.Scrollbar(
-        root, orient="vertical", command=canvas.yview
-    )
-
-    frame = tk.Frame(canvas, bg=BG, padx=25, pady=20)
-
-    frame.bind(
-        "<Configure>",
-        lambda e: canvas.configure(
-            scrollregion=canvas.bbox("all")
-        )
-    )
-
-    canvas.create_window(
-        (0, 0), window=frame, anchor="nw", width=800
-    )
-
-    canvas.configure(yscrollcommand=scrollbar.set)
-
-    canvas.pack(side="left", fill="both", expand=True)
-    scrollbar.pack(side="right", fill="y")
+    # Frame utama langsung memenuhi jendela tanpa Canvas dan Scrollbar
+    frame = tk.Frame(root, bg=BG, padx=24, pady=12)
+    frame.pack(fill="both", expand=True)
 
     # Judul
     tk.Label(
         frame,
         text="Petcare Tracker",
-        font=("Arial", 25, "bold"),
+        font=("Arial", 21, "bold"),
         bg=BG,
         fg=BROWN
     ).pack(anchor="w")
@@ -135,10 +152,15 @@ def halaman_input():
     tk.Label(
         frame,
         text="Saat ini hanya tersedia untuk hewan peliharaan kucing",
-        font=("Arial", 10),
+        font=("Arial", 9),
         bg=BG,
         fg=DARK
-    ).pack(anchor="w", pady=(0, 20))
+    ).pack(anchor="w", pady=(0, 8))
+
+    konten = tk.Frame(frame, bg=BG)
+    konten.pack(fill="x", expand=True)
+    konten.grid_columnconfigure(0, weight=1, uniform="kolom")
+    konten.grid_columnconfigure(1, weight=1, uniform="kolom")
 
     # Variabel input
     nama = tk.StringVar()
@@ -149,12 +171,25 @@ def halaman_input():
     dana = tk.StringVar(value="Cukup")
     tanggal = tk.StringVar()
 
-    # Fungsi membuat bagian input
+    # Fungsi membuat bagian input dalam dua kolom
+    posisi_bagian = {
+        "Data Kucing": (0, 0, 1, 1),
+        "Riwayat Penyakit": (0, 1, 1, 1),
+        "Kondisi Kucing Saat Ini": (1, 0, 1, 1),
+        "Kondisi Dana": (1, 1, 1, 1),
+        "Pemeriksaan Terakhir": (2, 0, 1, 2)
+    }
+
     def bagian_input(judul):
         bagian = ttk.LabelFrame(
-            frame, text=judul, padding=12
+            konten, text=judul, padding=7
         )
-        bagian.pack(fill="x", pady=7)
+        baris, kolom, rowspan, colspan = posisi_bagian[judul]
+        bagian.grid(
+            row=baris, column=kolom,
+            rowspan=rowspan, columnspan=colspan,
+            sticky="nsew", padx=5, pady=4
+        )
         return bagian
 
     # Data kucing
@@ -162,12 +197,12 @@ def halaman_input():
 
     ttk.Label(data, text="Nama kucing").pack(anchor="w")
     ttk.Entry(data, textvariable=nama).pack(
-        fill="x", pady=(3, 10)
+        fill="x", pady=(1, 4)
     )
 
     ttk.Label(data, text="Berat badan (kg)").pack(anchor="w")
     ttk.Entry(data, textvariable=berat).pack(
-        fill="x", pady=(3, 10)
+        fill="x", pady=(1, 4)
     )
 
     ttk.Label(data, text="Kategori usia").pack(anchor="w")
@@ -177,7 +212,7 @@ def halaman_input():
         textvariable=usia,
         values=["Kitten", "Adult", "Senior"],
         state="readonly"
-    ).pack(fill="x", pady=(3, 10))
+    ).pack(fill="x", pady=(1, 4))
 
     ttk.Label(data, text="Status vaksin").pack(anchor="w")
 
@@ -202,15 +237,15 @@ def halaman_input():
     list_penyakit = tk.Listbox(
         riwayat,
         selectmode="multiple",
-        height=7,
-        font=("Arial", 10),
+        height=5,
+        font=("Arial", 9),
         exportselection=False
     )
 
     for penyakit in PENYAKIT:
         list_penyakit.insert("end", penyakit)
 
-    list_penyakit.pack(fill="x", pady=5)
+    list_penyakit.pack(fill="x", pady=2)
 
     # Kondisi saat ini
     kondisi = bagian_input("Kondisi Kucing Saat Ini")
@@ -232,20 +267,20 @@ def halaman_input():
         text="Pilih gejala berbahaya jika ada:",
         bg=BG,
         fg=DARK
-    ).pack(anchor="w", pady=(10, 3))
+    ).pack(anchor="w", pady=(4, 2))
 
     list_gejala = tk.Listbox(
         kondisi,
         selectmode="multiple",
-        height=6,
-        font=("Arial", 10),
+        height=4,
+        font=("Arial", 9),
         exportselection=False
     )
 
     for gejala in GEJALA_DARURAT:
         list_gejala.insert("end", gejala)
 
-    list_gejala.pack(fill="x", pady=5)
+    list_gejala.pack(fill="x", pady=2)
 
     # Dana
     keuangan = bagian_input("Kondisi Dana")
@@ -274,7 +309,7 @@ def halaman_input():
     ttk.Entry(
         pemeriksaan,
         textvariable=tanggal
-    ).pack(fill="x", pady=5)
+    ).pack(fill="x", pady=2)
 
     belum_pernah = tk.BooleanVar(value=False)
 
@@ -336,18 +371,19 @@ def halaman_input():
         if "Tidak Ada" in penyakit_dipilih:
             penyakit_dipilih = ["Tidak Ada"]
 
-        data_kucing = {
-            "nama": nama.get().strip(),
-            "berat": nilai_berat,
-            "usia": usia.get(),
-            "vaksin": vaksin.get(),
-            "penyakit": penyakit_dipilih,
-            "sakit": sakit.get(),
-            "gejala": gejala_dipilih,
-            "dana": dana.get(),
-            "tanggal": tanggal_obj,
-            "belum_pernah": belum_pernah.get()
-        }
+        # Membuat objek Kucing menggunakan constructor __init__()
+        data_kucing = Kucing(
+            nama=nama.get().strip(),
+            berat=nilai_berat,
+            usia=usia.get(),
+            vaksin=vaksin.get(),
+            penyakit=penyakit_dipilih,
+            sakit=sakit.get(),
+            gejala=gejala_dipilih,
+            dana=dana.get(),
+            tanggal=tanggal_obj,
+            belum_pernah=belum_pernah.get()
+        )
 
         halaman_hasil(data_kucing)
 
@@ -363,24 +399,27 @@ def halaman_input():
         relief="flat",
         padx=20,
         pady=10
-    ).pack(anchor="e", pady=20)
+    ).pack(anchor="e", pady=8)
 
 
 # ==========================================
 # HALAMAN HASIL
 # ==========================================
 
-def halaman_hasil(data):
+def halaman_hasil(kucing):
+
+    # Mengambil data dari objek melalui method class Kucing
+    data = kucing.ambil_data()
 
     hapus_halaman()
 
-    frame = tk.Frame(root, bg=BG, padx=30, pady=25)
+    frame = tk.Frame(root, bg=BG, padx=22, pady=3)
     frame.pack(fill="both", expand=True)
 
     tk.Label(
         frame,
         text="Hasil Pemeriksaan",
-        font=("Arial", 24, "bold"),
+        font=("Arial", 20, "bold"),
         bg=BG,
         fg=BROWN
     ).pack(anchor="w")
@@ -390,7 +429,7 @@ def halaman_hasil(data):
         text="Ringkasan data dan rekomendasi awal",
         bg=BG,
         fg=DARK
-    ).pack(anchor="w", pady=(0, 20))
+    ).pack(anchor="w", pady=(0, 6))
 
     # Informasi kucing
     info = (
@@ -405,9 +444,9 @@ def halaman_hasil(data):
     ttk.Label(
         frame,
         text=info,
-        font=("Arial", 11),
+        font=("Arial", 9),
         justify="left"
-    ).pack(anchor="w", pady=10)
+    ).pack(anchor="w", pady=3)
 
     # Menentukan kondisi darurat
     if data["gejala"]:
@@ -477,44 +516,44 @@ def halaman_hasil(data):
 
     # Menampilkan hasil
     hasil = ttk.LabelFrame(
-        frame, text="Hasil Rekomendasi", padding=15
+        frame, text="Hasil Rekomendasi", padding=7
     )
-    hasil.pack(fill="x", pady=10)
+    hasil.pack(fill="x", pady=3)
 
     ttk.Label(
         hasil,
         text=status,
-        font=("Arial", 13, "bold"),
+        font=("Arial", 10, "bold"),
         foreground="#A34D36"
-    ).pack(anchor="w", pady=5)
+    ).pack(anchor="w", pady=2)
 
     ttk.Label(
         hasil,
         text=alasan,
-        wraplength=700,
+        wraplength=740,
         justify="left"
-    ).pack(anchor="w", pady=5)
+    ).pack(anchor="w", pady=2)
 
     ttk.Label(
         hasil,
         text=f"Estimasi pemeriksaan berikutnya: {jadwal}",
         font=("Arial", 11, "bold")
-    ).pack(anchor="w", pady=5)
+    ).pack(anchor="w", pady=2)
 
     ttk.Label(
         hasil,
         text=alasan_tanggal,
-        wraplength=700,
+        wraplength=740,
         justify="left"
-    ).pack(anchor="w", pady=5)
+    ).pack(anchor="w", pady=2)
 
     if catatan_vaksin:
         ttk.Label(
             hasil,
             text=catatan_vaksin,
-            wraplength=700,
+            wraplength=740,
             justify="left"
-        ).pack(anchor="w", pady=5)
+        ).pack(anchor="w", pady=2)
 
     # Catatan dana
     if data["dana"] == "Belum cukup":
@@ -526,15 +565,15 @@ def halaman_hasil(data):
                 "gejala darurat, tetap prioritaskan pertolongan "
                 "dokter hewan."
             ),
-            wraplength=700,
+            wraplength=740,
             foreground="#A34D36"
-        ).pack(anchor="w", pady=8)
+        ).pack(anchor="w", pady=3)
 
     # Ilustrasi gambar kucing sebagai pengganti rekomendasi makanan
     ilustrasi = ttk.LabelFrame(
-        frame, text="Terima Kasih Sudah Merawat Kucingmu", padding=15
+        frame, text="Terima Kasih Sudah Merawat Kucingmu", padding=7
     )
-    ilustrasi.pack(fill="x", pady=10)
+    ilustrasi.pack(fill="x", pady=3)
 
     try:
         # Lokasi gambar mengikuti folder tempat file Python disimpan
@@ -542,7 +581,7 @@ def halaman_hasil(data):
 
         # Membuka dan menyesuaikan ukuran gambar
         gambar = Image.open(lokasi_gambar)
-        gambar.thumbnail((450, 280), Image.Resampling.LANCZOS)
+        gambar.thumbnail((210, 115), Image.Resampling.LANCZOS)
         gambar_tampil = ImageTk.PhotoImage(gambar)
 
         # Menampilkan gambar dan menjaga referensinya agar tidak hilang
@@ -553,10 +592,10 @@ def halaman_hasil(data):
         tk.Label(
             ilustrasi,
             text="Jangan lupa perhatikan kesehatan sahabat kecilmu!",
-            font=("Arial", 10, "italic"),
+            font=("Arial", 8, "italic"),
             bg=BG,
             fg=BROWN
-        ).pack(pady=5)
+        ).pack(pady=1)
 
     except Exception as e:
         tk.Label(
@@ -573,7 +612,7 @@ def halaman_hasil(data):
 
     # Tombol kembali dan keluar
     tombol = tk.Frame(frame, bg=BG)
-    tombol.pack(fill="x", pady=20)
+    tombol.pack(fill="x", pady=(5, 0), side="bottom")
 
     tk.Button(
         tombol,
